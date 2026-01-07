@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.StuClassMapper">
+
+    <resultMap type="StuClass" id="StuClassResult">
+        <result property="id"    column="id"    />
+        <result property="calssName"    column="calss_name"    />
+        <result property="classNo"    column="class_no"    />
+        <result property="classLeader"    column="class_leader"    />
+        <result property="classLeaderPhone"    column="class_leader_phone"    />
+        <result property="departmentId"    column="department_id"    />
+    </resultMap>
+
+    <resultMap type="StuClassVo" id="StuClassVoResult">
+        <result property="id"    column="id"    />
+        <result property="calssName"    column="calss_name"    />
+        <result property="classNo"    column="class_no"    />
+        <result property="classLeader"    column="class_leader"    />
+        <result property="classLeaderPhone"    column="class_leader_phone"    />
+        <result property="departmentId"    column="department_id"    />
+        <result property="departmentName"    column="department_name"    />
+    </resultMap>
+
+    <sql id="selectStuClassVo">
+        /*select id, calss_name, class_no, class_leader, class_leader_phone, department_id from stu_class*/
+        select sc.id, calss_name, class_no, class_leader, class_leader_phone, department_id,department_name from stu_class sc left join stu_department sd on sc.department_id = sd.id
+    </sql>
+
+    <select id="selectStuClassList" parameterType="StuClass" resultMap="StuClassVoResult">
+        <include refid="selectStuClassVo"/>
+        <where>  
+            <if test="calssName != null  and calssName != ''"> and calss_name like concat('%', #{calssName}, '%')</if>
+            <if test="classNo != null "> and class_no = #{classNo}</if>
+            <if test="classLeader != null  and classLeader != ''"> and class_leader = #{classLeader}</if>
+            <if test="classLeaderPhone != null  and classLeaderPhone != ''"> and class_leader_phone = #{classLeaderPhone}</if>
+            <if test="departmentId != null "> and department_id = #{departmentId}</if>
+        </where>
+    </select>
+    
+    <select id="selectStuClassById" parameterType="Long" resultMap="StuClassResult">
+        <include refid="selectStuClassVo"/>
+        where sc.id = #{id}
+    </select>
+
+    <insert id="insertStuClass" parameterType="StuClass" useGeneratedKeys="true" keyProperty="id">
+        insert into stu_class
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="calssName != null">calss_name,</if>
+            <if test="classNo != null">class_no,</if>
+            <if test="classLeader != null">class_leader,</if>
+            <if test="classLeaderPhone != null">class_leader_phone,</if>
+            <if test="departmentId != null">department_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="calssName != null">#{calssName},</if>
+            <if test="classNo != null">#{classNo},</if>
+            <if test="classLeader != null">#{classLeader},</if>
+            <if test="classLeaderPhone != null">#{classLeaderPhone},</if>
+            <if test="departmentId != null">#{departmentId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStuClass" parameterType="StuClass">
+        update stu_class
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="calssName != null">calss_name = #{calssName},</if>
+            <if test="classNo != null">class_no = #{classNo},</if>
+            <if test="classLeader != null">class_leader = #{classLeader},</if>
+            <if test="classLeaderPhone != null">class_leader_phone = #{classLeaderPhone},</if>
+            <if test="departmentId != null">department_id = #{departmentId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStuClassById" parameterType="Long">
+        delete from stu_class where id = #{id}
+    </delete>
+
+    <delete id="deleteStuClassByIds" parameterType="String">
+        delete from stu_class where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

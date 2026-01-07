@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.StuDepartmentMapper">
+    
+    <resultMap type="StuDepartment" id="StuDepartmentResult">
+        <result property="id"    column="id"    />
+        <result property="departmentNo"    column="department_no"    />
+        <result property="departmentName"    column="department_name"    />
+        <result property="departmentLeader"    column="department_leader"    />
+        <result property="leaderPhone"    column="leader_phone"    />
+    </resultMap>
+
+    <sql id="selectStuDepartmentVo">
+        select id, department_no, department_name, department_leader, leader_phone from stu_department
+    </sql>
+
+    <select id="selectStuDepartmentList" parameterType="StuDepartment" resultMap="StuDepartmentResult">
+        <include refid="selectStuDepartmentVo"/>
+        <where>  
+            <if test="departmentNo != null "> and department_no = #{departmentNo}</if>
+            <if test="departmentName != null  and departmentName != ''"> and department_name like concat('%', #{departmentName}, '%')</if>
+            <if test="departmentLeader != null  and departmentLeader != ''"> and department_leader = #{departmentLeader}</if>
+            <if test="leaderPhone != null  and leaderPhone != ''"> and leader_phone = #{leaderPhone}</if>
+        </where>
+    </select>
+    
+    <select id="selectStuDepartmentById" parameterType="Long" resultMap="StuDepartmentResult">
+        <include refid="selectStuDepartmentVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertStuDepartment" parameterType="StuDepartment" useGeneratedKeys="true" keyProperty="id">
+        insert into stu_department
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="departmentNo != null">department_no,</if>
+            <if test="departmentName != null">department_name,</if>
+            <if test="departmentLeader != null">department_leader,</if>
+            <if test="leaderPhone != null">leader_phone,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="departmentNo != null">#{departmentNo},</if>
+            <if test="departmentName != null">#{departmentName},</if>
+            <if test="departmentLeader != null">#{departmentLeader},</if>
+            <if test="leaderPhone != null">#{leaderPhone},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStuDepartment" parameterType="StuDepartment">
+        update stu_department
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="departmentNo != null">department_no = #{departmentNo},</if>
+            <if test="departmentName != null">department_name = #{departmentName},</if>
+            <if test="departmentLeader != null">department_leader = #{departmentLeader},</if>
+            <if test="leaderPhone != null">leader_phone = #{leaderPhone},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStuDepartmentById" parameterType="Long">
+        delete from stu_department where id = #{id}
+    </delete>
+
+    <delete id="deleteStuDepartmentByIds" parameterType="String">
+        delete from stu_department where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

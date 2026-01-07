@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.StudentMapper">
+    
+    <resultMap type="Student" id="StudentResult">
+        <result property="id"    column="id"    />
+        <result property="stuNo"    column="stu_no"    />
+        <result property="stuName"    column="stu_name"    />
+        <result property="stuAge"    column="stu_age"    />
+        <result property="stuPhone"    column="stu_phone"    />
+        <result property="stuAddr"    column="stu_addr"    />
+        <result property="stuClassId"    column="stu_class_id"    />
+    </resultMap>
+
+    <resultMap type="StudentVo" id="StudentVoResult">
+        <result property="id"    column="id"    />
+        <result property="stuNo"    column="stu_no"    />
+        <result property="stuName"    column="stu_name"    />
+        <result property="stuAge"    column="stu_age"    />
+        <result property="stuPhone"    column="stu_phone"    />
+        <result property="stuAddr"    column="stu_addr"    />
+        <result property="stuClassId"    column="stu_class_id"    />
+        <result property="className"    column="calss_name"    />
+        <result property="departmentName"    column="department_name"    />
+    </resultMap>
+
+    <sql id="selectStudentVo">
+--         select id, stu_no, stu_name, stu_age, stu_phone, stu_addr,stu_class_id from student
+        select s.id, stu_no, stu_name, stu_age, stu_phone, stu_addr,stu_class_id,
+               sc.calss_name, sd.department_name
+        from student s
+         left join stu_class sc on s.stu_class_id = sc.id
+         left join stu_department sd on sc.department_id = sd.id
+    </sql>
+
+    <select id="selectStudentList" parameterType="Student" resultMap="StudentVoResult">
+        <include refid="selectStudentVo"/>
+        <where>  
+            <if test="stuNo != null "> and stu_no = #{stuNo}</if>
+            <if test="stuName != null  and stuName != ''"> and stu_name like concat('%', #{stuName}, '%')</if>
+            <if test="stuAge != null "> and stu_age = #{stuAge}</if>
+            <if test="stuPhone != null  and stuPhone != ''"> and stu_phone = #{stuPhone}</if>
+            <if test="stuAddr != null  and stuAddr != ''"> and stu_addr = #{stuAddr}</if>
+        </where>
+    </select>
+    
+    <select id="selectStudentById" parameterType="Long" resultMap="StudentResult">
+        <include refid="selectStudentVo"/>
+        where s.id = #{id}
+    </select>
+
+    <insert id="insertStudent" parameterType="Student" useGeneratedKeys="true" keyProperty="id">
+        insert into student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="stuNo != null">stu_no,</if>
+            <if test="stuName != null">stu_name,</if>
+            <if test="stuAge != null">stu_age,</if>
+            <if test="stuPhone != null">stu_phone,</if>
+            <if test="stuAddr != null">stu_addr,</if>
+            <if test="stuClassId != null">stu_class_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="stuNo != null">#{stuNo},</if>
+            <if test="stuName != null">#{stuName},</if>
+            <if test="stuAge != null">#{stuAge},</if>
+            <if test="stuPhone != null">#{stuPhone},</if>
+            <if test="stuAddr != null">#{stuAddr},</if>
+            <if test="stuClassId != null">#{stuClassId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStudent" parameterType="Student">
+        update student
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="stuNo != null">stu_no = #{stuNo},</if>
+            <if test="stuName != null">stu_name = #{stuName},</if>
+            <if test="stuAge != null">stu_age = #{stuAge},</if>
+            <if test="stuPhone != null">stu_phone = #{stuPhone},</if>
+            <if test="stuAddr != null">stu_addr = #{stuAddr},</if>
+            <if test="stuClassId != null">stu_class_id = #{stuClassId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStudentById" parameterType="Long">
+        delete from student where id = #{id}
+    </delete>
+
+    <delete id="deleteStudentByIds" parameterType="String">
+        delete from student where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
